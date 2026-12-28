@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Sun Will Come Out</title>
+  <title>The Sun Will Come Out!</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -28,8 +28,6 @@
       justify-content: space-between;
       box-shadow: 0 15px 40px rgba(0,0,0,0.85);
     }
-
-    /* Top HUD */
     #top-bar {
       display: flex;
       justify-content: space-between;
@@ -51,8 +49,6 @@
       transition: 0.2s;
     }
     .hud-btn:hover { background: #424258; }
-
-    /* Center Stage (Itsuki Silhouette) */
     #stage-container {
       flex-grow: 1;
       display: flex;
@@ -87,8 +83,6 @@
       border-radius: 50%;
       box-shadow: 0 -5px 25px rgba(162, 155, 254, 0.25);
     }
-
-    /* Bottom UI Wrapper */
     #ui-bottom {
       background: rgba(18, 18, 26, 0.96);
       border-top: 2px solid #4a4a60;
@@ -99,8 +93,6 @@
       gap: 20px;
       align-items: stretch;
     }
-
-    /* Masaru's Side Portrait (You - Mood Reactive Silhouette) */
     #player-portrait-box {
       width: 140px;
       flex-shrink: 0;
@@ -122,7 +114,6 @@
       border-radius: 45px 45px 0 0;
       position: relative;
       margin-bottom: 18px;
-      transition: background 0.3s;
     }
     .player-silhouette::before {
       content: "";
@@ -133,7 +124,6 @@
       height: 46px;
       background: #232b3e;
       border-radius: 50%;
-      transition: background 0.3s;
     }
     #player-mood-label {
       position: absolute;
@@ -154,14 +144,10 @@
       text-align: center;
       padding: 2px 0;
     }
-
-    /* Mood Aura Styles for Masaru */
     .mood-neutral { border-color: #74b9ff !important; box-shadow: none; }
     .mood-shocked { border-color: #ffeaa7 !important; box-shadow: 0 0 15px rgba(255, 234, 167, 0.4); }
     .mood-blush { border-color: #ff7675 !important; box-shadow: 0 0 18px rgba(255, 118, 117, 0.6); }
     .mood-flustered { border-color: #fd79a8 !important; box-shadow: 0 0 20px rgba(253, 121, 168, 0.65); }
-
-    /* Dialogue & Choices */
     #dialogue-area {
       flex-grow: 1;
       display: flex;
@@ -216,13 +202,11 @@
     </div>
   </div>
 
-  <!-- Center Stage (Itsuki) -->
   <div id="stage-container">
     <div id="stage-sprite" class="stage-silhouette" style="display: none;">ITSUKI</div>
   </div>
 
   <div id="ui-bottom">
-    <!-- Masaru's Portrait (You) -->
     <div id="player-portrait-box" class="mood-neutral" style="display: none;">
       <div id="player-mood-label">NEUTRAL</div>
       <div class="player-silhouette"></div>
@@ -250,7 +234,7 @@
     tw_screen: {
       speaker: "Content Warning",
       speakerColor: "#fab1a0",
-      masaruMood: "", // Hidden on warning screen
+      masaruMood: "",
       showItsuki: false,
       text: "TW: Upsetting content ahead. Welcome to The Sun Will Come Out! You play as Masaru Minami, a Japanese 'Tsundere' high-schooler, who has been completely straight all his life... Until he finds Itsuki Yukimura, and his whole life goes downhill...",
       choices: [
@@ -314,12 +298,10 @@
     currentSceneKey = key;
     const scene = story[key];
     
-    // Update Speaker
     const speakerEl = document.getElementById("speaker-name");
     speakerEl.textContent = scene.speaker;
     speakerEl.style.color = scene.speakerColor || "#74b9ff";
 
-    // Update Masaru (Player Corner Portrait & Mood Glow)
     const playerBox = document.getElementById("player-portrait-box");
     const moodLabel = document.getElementById("player-mood-label");
     if (scene.masaruMood) {
@@ -330,11 +312,9 @@
       playerBox.style.display = "none";
     }
 
-    // Update Itsuki (Center Stage Silhouette)
     const stageSprite = document.getElementById("stage-sprite");
     stageSprite.style.display = scene.showItsuki ? "flex" : "none";
 
-    // Typewriter effect
     clearInterval(typingInterval);
     const dialogueEl = document.getElementById("dialogue-text");
     dialogueEl.textContent = "";
@@ -342,59 +322,76 @@
     isTyping = true;
     let i = 0;
 
-typingInterval = setInterval(() => {
-if (i < currentFullText.length) {
-dialogueEl.textContent += currentFullText.charAt(i);
-i++;
-} else {
-clearInterval(typingInterval);
-isTyping = false;
-}
-}, 20);
-// Render Choices
-const choicesDiv = document.getElementById("choices-container");
-choicesDiv.innerHTML = "";
-scene.choices.forEach(choice => {
-const btn = document.createElement("button");
-btn.className = "choice-btn";
-btn.textContent = choice.text;
-btn.onclick = (e) => {
-e.stopPropagation();
-if (choice.reset) {
-composure = 100;
-} else if (choice.statChange) {
-composure = Math.max(0, composure + choice.statChange);
-}
-document.getElementById("composure-val").textContent = composure;
-renderScene(choice.next);
-};
-choicesDiv.appendChild(btn);
-});
-}
-function skipTyping() {
-if (isTyping) {
-clearInterval(typingInterval);
-document.getElementById("dialogue-text").textContent = currentFullText;
-isTyping = false;
-}
-}
-function saveGame() {
-localStorage.setItem("tswco_save", JSON.stringify({ scene: currentSceneKey, composure: composure }));
-alert("Game Saved!");
-}
-function loadGame() {
-const saved = JSON.parse(localStorage.getItem("tswco_save"));
-if (saved) {
-composure = saved.composure;
-document.getElementById("composure-val").textContent = composure;
-renderScene(saved.scene);
-} else {
-alert("No save data found.");
-}
-}
-function restartGame() {
-composure = 100;
-document.getElementById("composure-val").textContent = composure;
-renderScene("tw_screen");
-}
-renderScene("tw_screen");
+    typingInterval = setInterval(() => {
+      if (i < currentFullText.length) {
+        dialogueEl.textContent += currentFullText.charAt(i);
+        i++;
+      } else {
+        clearInterval(typingInterval);
+        isTyping = false;
+      }
+    }, 20);
+
+    const choicesDiv = document.getElementById("choices-container");
+    choicesDiv.innerHTML = "";
+    scene.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = choice.text;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+    const choicesDiv = document.getElementById("choices-container");
+    choicesDiv.innerHTML = "";
+    scene.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = choice.text;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (choice.reset) {
+          composure = 100;
+        } else if (choice.statChange) {
+          composure = Math.max(0, composure + choice.statChange);
+        }
+        document.getElementById("composure-val").textContent = composure;
+        renderScene(choice.next);
+      };
+      choicesDiv.appendChild(btn);
+    });
+  }
+
+  function skipTyping() {
+    if (isTyping) {
+      clearInterval(typingInterval);
+      document.getElementById("dialogue-text").textContent = currentFullText;
+      isTyping = false;
+    }
+  }
+
+  function saveGame() {
+    localStorage.setItem("tswco_save", JSON.stringify({ scene: currentSceneKey, composure: composure }));
+    alert("Game Saved!");
+  }
+
+  function loadGame() {
+    const saved = JSON.parse(localStorage.getItem("tswco_save"));
+    if (saved) {
+      composure = saved.composure;
+      document.getElementById("composure-val").textContent = composure;
+      renderScene(saved.scene);
+    } else {
+      alert("No save data found.");
+    }
+  }
+
+  function restartGame() {
+    composure = 100;
+    document.getElementById("composure-val").textContent = composure;
+    renderScene("tw_screen");
+  }
+
+  renderScene("tw_screen");
+</script>
+</body>
+</html>
+
